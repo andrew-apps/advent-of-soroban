@@ -1,18 +1,12 @@
 // Repo público: https://github.com/andrew-apps/advent-of-soroban  (GitHub API: "visibility": "public")
-// Commit de la puerta: https://github.com/andrew-apps/advent-of-soroban/commit/823e77e  "dia 10: guardar estado"
+// Entrego el contrato tal como quedó en la puerta 10: commit 823e77e "dia 10: guardar estado"
+// más la corrección de contar_letras (cuenta caracteres, no bytes) del commit 9d631c8.
 // Carpeta: contratos/contracts/libro
-// $ git log --oneline -- contratos/contracts/libro
-// 9d631c8 dia 04 y 09: más casos de prueba y contar_letras cuenta caracteres
-// e923aa5 dia 12: eventos del contrato
-// 6a21899 dia 11: tests que pasan en verde
-// 823e77e dia 10: guardar estado
-// 01e72c1 dia 09: tu primera funcion publica
-// d36ccca dia 08: anatomia de un contrato
-//
-// contratos/contracts/libro/src/lib.rs (estado final del contrato, incluye esta puerta)
+
+// contratos/contracts/libro/src/lib.rs
 #![no_std]
 use soroban_sdk::{
-    contract, contractevent, contractimpl, contracttype, symbol_short, vec, Address, Env, String,
+    contract, contractimpl, contracttype, symbol_short, vec, Address, Env, String,
     Symbol, Vec,
 };
 
@@ -38,17 +32,6 @@ pub struct Firma {
 pub enum DataKey {
     Total,
     Firma(u32),
-}
-
-/// Evento: alguien firmó el libro.
-/// Temas: ["firma_nueva", autor]  ·  Datos: { id, largo }
-#[contractevent]
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct FirmaNueva {
-    #[topic]
-    pub autor: Address,
-    pub id: u32,
-    pub largo: u32,
 }
 
 #[contract]
@@ -91,14 +74,13 @@ impl Libro {
         if !Self::es_mensaje_valido(mensaje.clone()) {
             panic!("mensaje invalido: debe tener de 1 a 140 bytes");
         }
-        let largo = mensaje.len();
 
         let id: u32 = env.storage().instance().get(&DataKey::Total).unwrap_or(0);
 
         let clave = DataKey::Firma(id);
         env.storage().persistent().set(
             &clave,
-            &Firma { autor: autor.clone(), mensaje },
+            &Firma { autor, mensaje },
         );
         env.storage()
             .persistent()
@@ -106,9 +88,6 @@ impl Libro {
 
         env.storage().instance().set(&DataKey::Total, &(id + 1));
         env.storage().instance().extend_ttl(TTL_UMBRAL, TTL_EXTENDER_A);
-
-        // El evento va al final, cuando todo lo anterior salió bien.
-        FirmaNueva { autor, id, largo }.publish(&env);
         id
     }
 
@@ -145,8 +124,8 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Events},
-    vec, Address, Env, Event, String,
+    testutils::Address as _,
+    vec, Address, Env, String,
 };
 
 fn setup() -> (Env, Address, LibroClient<'static>) {
@@ -244,124 +223,6 @@ fn leer_id_inexistente_devuelve_none() {
     assert_eq!(client.leer(&u32::MAX), None);
 }
 
-#[test]
-fn dos_autores_quedan_guardados() {
-    let (env, _, client) = setup();
-    let ana = Address::generate(&env);
-    let luis = Address::generate(&env);
-    client.firmar(&ana, &texto(&env, "soy Ana"));
-    client.firmar(&luis, &texto(&env, "soy Luis"));
-    assert_eq!(client.leer(&0), Some(Firma { autor: ana, mensaje: texto(&env, "soy Ana") }));
-    assert_eq!(client.leer(&1), Some(Firma { autor: luis, mensaje: texto(&env, "soy Luis") }));
-}
-
-#[test]
-fn ultimas_devuelve_las_mas_recientes() {
-    let (env, _, client) = setup();
-    let ana = Address::generate(&env);
-    for m in ["a", "b", "c", "d"] {
-        client.firmar(&ana, &texto(&env, m));
-    }
-    let ultimas = client.ultimas(&2);
-    assert_eq!(ultimas.len(), 2);
-    assert_eq!(ultimas.get(0).map(|f| f.mensaje), Some(texto(&env, "d")));
-    assert_eq!(ultimas.get(1).map(|f| f.mensaje), Some(texto(&env, "c")));
-    assert_eq!(client.ultimas(&10).len(), 4);
-    assert_eq!(client.ultimas(&0).len(), 0);
-}
-
-#[test]
-#[should_panic(expected = "mensaje invalido")]
-fn mensaje_vacio_hace_panic() {
-    let (env, _, client) = setup();
-    client.firmar(&Address::generate(&env), &texto(&env, ""));
-}
-
-#[test]
-#[should_panic(expected = "mensaje invalido")]
-fn mensaje_largo_hace_panic() {
-    let (env, _, client) = setup();
-    client.firmar(&Address::generate(&env), &String::from_str(&env, &"a".repeat(141)));
-}
-
-#[test]
-fn try_firmar_devuelve_error_sin_panic() {
-    let (env, _, client) = setup();
-    assert!(client.try_firmar(&Address::generate(&env), &texto(&env, "")).is_err());
-    assert_eq!(client.total(), 0);
-}
-
-// ---------- Día 12 ----------
-
-#[test]
-fn emite_evento() {
-    let (env, _, client) = setup();
-    client.firmar(&Address::generate(&env), &texto(&env, "hola"));
-    assert_eq!(env.events().all().events().len(), 1);
-}
-
-#[test]
-fn evento_con_contenido_completo() {
-    let (env, contrato, client) = setup();
-    let ana = Address::generate(&env);
-    client.firmar(&ana, &texto(&env, "hola"));
-    assert_eq!(
-        env.events().all(),
-        std::vec![FirmaNueva { autor: ana, id: 0, largo: 4 }.to_xdr(&env, &contrato)]
-    );
-}
-
-#[test]
-fn cada_firma_emite_exactamente_un_evento() {
-    let (env, contrato, client) = setup();
-    let ana = Address::generate(&env);
-    let luis = Address::generate(&env);
-    client.firmar(&ana, &texto(&env, "uno"));
-    assert_eq!(env.events().all().filter_by_contract(&contrato).events().len(), 1);
-    client.firmar(&luis, &texto(&env, "dos!"));
-    assert_eq!(
-        env.events().all(),
-        std::vec![FirmaNueva { autor: luis, id: 1, largo: 4 }.to_xdr(&env, &contrato)]
-    );
-}
-
-// ---------- Legendaria día 11: costo ----------
-
-#[test]
-fn costo_de_firmar_y_ultimas() {
-    let (env, _, client) = setup();
-    let ana = Address::generate(&env);
-    let mensaje = texto(&env, "una firma de prueba");
-
-    let mut costos_firmar = std::vec::Vec::new();
-    for i in 0..50u32 {
-        env.cost_estimate().budget().reset_default();
-        client.firmar(&ana, &mensaje);
-        if i == 0 || i == 49 {
-            let b = env.cost_estimate().budget();
-            costos_firmar.push((i + 1, b.cpu_instruction_cost(), b.memory_bytes_cost()));
-        }
-    }
-    env.cost_estimate().budget().reset_default();
-    client.ultimas(&5);
-    let b = env.cost_estimate().budget();
-    let ultimas_5 = (b.cpu_instruction_cost(), b.memory_bytes_cost());
-    env.cost_estimate().budget().reset_default();
-    client.ultimas(&50);
-    let b = env.cost_estimate().budget();
-    let ultimas_50 = (b.cpu_instruction_cost(), b.memory_bytes_cost());
-
-    std::println!("firmar (n, cpu, mem): {:?}", costos_firmar);
-    std::println!("ultimas(5)  (cpu, mem): {:?}", ultimas_5);
-    std::println!("ultimas(50) (cpu, mem): {:?}", ultimas_50);
-    // firmar toca siempre las mismas claves: su costo no se multiplica por 50
-    // aunque haya 50 veces más firmas guardadas.
-    let (_, cpu_1, _) = costos_firmar[0];
-    let (_, cpu_50, _) = costos_firmar[1];
-    assert!(cpu_50 < cpu_1 * 5);
-    // El de ultimas crece con n.
-    assert!(ultimas_50.0 > ultimas_5.0 * 3);
-}
 
 // contratos/contracts/libro/Cargo.toml
 // [package]
@@ -380,34 +241,25 @@ fn costo_de_firmar_y_ultimas() {
 // [dev-dependencies]
 // soroban-sdk = { workspace = true, features = ["testutils"] }
 
+// $ cd contratos && stellar contract build
+// Wasm File: target/wasm32v1-none/release/libro.wasm (3731 bytes)
+//     Wasm Hash: 3bc2a261e60a59692aef381011d514fa82d631491a440a611b7abeb836aaea70
+//     Exported Functions: 9 found
+// ✅ Build Complete
+
 // $ cd contratos && cargo test
 // Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 59.43s
 //      Running unittests src/lib.rs 
 //
-// running 17 tests
-// test test::contar_letras_cuenta_caracteres_no_bytes ... ok
-// test test::cada_firma_emite_exactamente_un_evento ... ok
-// test test::dos_autores_quedan_guardados ... ok
-// test test::emite_evento ... ok
-// test test::evento_con_contenido_completo ... ok
+// running 8 tests
 // test test::funciones_publicas ... ok
+// test test::contar_letras_cuenta_caracteres_no_bytes ... ok
 // test test::leer_id_inexistente_devuelve_none ... ok
 // test test::firmar_y_leer ... ok
-// test test::mensaje_vacio_hace_panic - should panic ... ok
-// test test::mensaje_largo_hace_panic - should panic ... ok
-// test test::limites_del_mensaje ... ok
 // test test::saluda_en_espanol ... ok
 // test test::previsualiza_la_firma ... ok
-// test test::try_firmar_devuelve_error_sin_panic ... ok
+// test test::limites_del_mensaje ... ok
 // test test::total_despues_de_tres_firmas ... ok
-// test test::ultimas_devuelve_las_mas_recientes ... ok
-// test test::costo_de_firmar_y_ultimas ... ok
 //
-// test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-//
-// $ git status
-// On branch main
-// nothing to commit, working tree clean
-// $ git remote -v
-// origin	https://github.com/andrew-apps/advent-of-soroban (push)
+// test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
