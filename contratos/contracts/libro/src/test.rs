@@ -58,3 +58,38 @@ fn previsualiza_la_firma() {
     );
 }
 
+// ---------- Día 10 y 11 ----------
+
+#[test]
+fn firmar_y_leer() {
+    let (env, _, client) = setup();
+    let ana = Address::generate(&env);
+    let id = client.firmar(&ana, &texto(&env, "hola"));
+    assert_eq!(id, 0);
+    assert_eq!(
+        client.leer(&0),
+        Some(Firma { autor: ana, mensaje: texto(&env, "hola") })
+    );
+}
+
+#[test]
+fn total_despues_de_tres_firmas() {
+    let (env, _, client) = setup();
+    let ana = Address::generate(&env);
+    assert_eq!(client.total(), 0);
+    for (i, m) in ["uno", "dos", "tres"].iter().enumerate() {
+        assert_eq!(client.firmar(&ana, &texto(&env, m)), i as u32);
+    }
+    assert_eq!(client.total(), 3);
+    assert_eq!(client.leer(&2).map(|f| f.mensaje), Some(texto(&env, "tres")));
+}
+
+#[test]
+fn leer_id_inexistente_devuelve_none() {
+    let (env, _, client) = setup();
+    assert_eq!(client.leer(&0), None);
+    client.firmar(&Address::generate(&env), &texto(&env, "hola"));
+    assert_eq!(client.leer(&1), None);
+    assert_eq!(client.leer(&u32::MAX), None);
+}
+

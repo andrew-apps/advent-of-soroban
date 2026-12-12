@@ -20,6 +20,14 @@ pub trait Contract {
         env: soroban_sdk::Env,
         nombre: soroban_sdk::String,
     ) -> soroban_sdk::Vec<soroban_sdk::String>;
+    fn leer(env: soroban_sdk::Env, id: u32) -> Option<Firma>;
+    fn total(env: soroban_sdk::Env) -> u32;
+    fn firmar(
+        env: soroban_sdk::Env,
+        autor: soroban_sdk::Address,
+        mensaje: soroban_sdk::String,
+    ) -> u32;
+    fn ultimas(env: soroban_sdk::Env, n: u32) -> soroban_sdk::Vec<Firma>;
     fn version(env: soroban_sdk::Env) -> soroban_sdk::Symbol;
     fn contar_letras(env: soroban_sdk::Env, texto: soroban_sdk::String) -> u32;
     fn previsualizar(
@@ -39,7 +47,7 @@ pub struct Firma {
 
 - Cada `pub fn` dentro de `#[contractimpl]` aparece como una función del trait, con sus argumentos y su retorno en tipos de `soroban_sdk` (`String`, `Vec`, `Address`, `Symbol`...).
 - El `env: Env` aparece en la firma, pero no es un argumento que mande quien llama: lo pone el host.
-- Tamaño de `libro.wasm` con `stellar contract build`: **1393 bytes**.
+- Tamaño de `libro.wasm` con `stellar contract build`: **3445 bytes**.
 
 ## Por qué un contrato es `no_std` (día 8 · Legendaria)
 
@@ -53,3 +61,13 @@ pub struct Firma {
   - `panic = "abort"`: un panic aborta sin código de "unwinding"; en Soroban un panic revierte la transacción.
   - `codegen-units = 1` y `lto = true`: optimización de todo el programa a la vez, más lenta de compilar pero con un `.wasm` más chico.
 - **`overflow-checks = true` importa con dinero**: en release Rust normalmente deja que un entero "dé la vuelta" (`u64::MAX + 1 == 0`). En un contrato eso convertiría un saldo enorme en cero, o un retiro en un depósito gigante. Con la opción activa, un desborde hace panic y la transacción entera se revierte, así el estado nunca queda con un número falso.
+
+## Almacenamiento y TTL (día 10 · Legendaria)
+
+- `Total` vive en `instance()` (un contador ligado al contrato) y cada `Firma(id)` en `persistent()` (datos que deben durar).
+- Cada vez que se firma, extiendo el TTL de la instancia y de la firma nueva con `extend_ttl(TTL_UMBRAL, TTL_EXTENDER_A)`:
+  - **Umbral: 7 días** (`7 × 17 280 = 120 960` ledgers). Si al TTL le queda menos de eso, se extiende; si le queda más, no se hace nada y no se paga.
+  - **Extender a: 30 días** (`30 × 17 280 = 518 400` ledgers).
+  - Elegí 7/30 porque un libro de visitas recibe firmas seguido: cada firma nueva renueva la instancia, y una semana de margen evita pagar extensiones en cada llamada.
+- **Costo en renta**: la renta se paga en el momento de extender, en proporción al tamaño de la entrada (bytes) × los ledgers que se agregan, con una tarifa que fija la red y que cambia con la configuración de Stellar. Una firma pesa pocos cientos de bytes, así que extenderla 30 días cuesta una fracción pequeña de XLM; el número exacto lo devuelve la simulación de la transacción (`stellar contract invoke ... --sim-only` o el `minResourceFee` del RPC). No lo medí en testnet.
+- **Firma archivada**: si nadie extiende su TTL, la entrada `persistent` se archiva. No se pierde: queda fuera del estado activo y `leer` no puede leerla hasta que alguien envíe una operación `RestoreFootprint` (pagando la renta de restauración). Las entradas `temporary` sí se borran para siempre; por eso las firmas no van ahí.
