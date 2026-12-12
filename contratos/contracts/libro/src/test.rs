@@ -86,12 +86,23 @@ fn firmar_y_leer() {
 fn total_despues_de_tres_firmas() {
     let (env, _, client) = setup();
     let ana = Address::generate(&env);
+    let luis = Address::generate(&env);
     assert_eq!(client.total(), 0);
-    for (i, m) in ["uno", "dos", "tres"].iter().enumerate() {
-        assert_eq!(client.firmar(&ana, &texto(&env, m)), i as u32);
+    let firmas = [(&ana, "uno"), (&luis, "dos"), (&ana, "tres")];
+    // Cada firma recibe el siguiente id: 0, 1, 2.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(client.firmar(autor, &texto(&env, m)), i as u32);
     }
     assert_eq!(client.total(), 3);
-    assert_eq!(client.leer(&2).map(|f| f.mensaje), Some(texto(&env, "tres")));
+    // Leo CADA id y compruebo que conserva su propio autor y mensaje.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(
+            client.leer(&(i as u32)),
+            Some(Firma { autor: (*autor).clone(), mensaje: texto(&env, m) })
+        );
+    }
+    // El siguiente id todavía no existe.
+    assert_eq!(client.leer(&3), None);
 }
 
 #[test]
