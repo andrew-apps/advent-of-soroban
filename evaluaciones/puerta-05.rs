@@ -202,16 +202,16 @@ mod tests {
 //      Running unittests src/lib.rs 
 //
 // running 10 tests
+// test tests::parsea_decimales ... ok
 // test tests::busca_por_duenio ... ok
-// test tests::errores_claros ... ok
 // test tests::detecta_desborde ... ok
 // test tests::rechaza_mas_de_7_decimales ... ok
+// test tests::errores_claros ... ok
+// test tests::rechaza_vacio ... ok
 // test tests::rechaza_negativos ... ok
 // test tests::rechaza_texto_invalido ... ok
-// test tests::rechaza_vacio ... ok
-// test tests::parsea_decimales ... ok
-// test tests::transferencia_fallida_no_toca_el_destino ... ok
 // test tests::transfiere_si_alcanza ... ok
+// test tests::transferencia_fallida_no_toca_el_destino ... ok
 //
 // test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 //

@@ -178,15 +178,14 @@ fn previsualiza_la_firma() {
 // }
 
 // $ cd contratos && cargo test
-// Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+// Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
 //      Running unittests src/lib.rs 
 //
 // running 5 tests
-// test test::previsualiza_la_firma ... ok
 // test test::funciones_publicas ... ok
+// test test::previsualiza_la_firma ... ok
 // test test::contar_letras_cuenta_caracteres_no_bytes ... ok
-// test test::limites_del_mensaje ... ok
 // test test::saluda_en_espanol ... ok
+// test test::limites_del_mensaje ... ok
 //
 // test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

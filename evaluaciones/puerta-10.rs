@@ -1,6 +1,7 @@
 // Repo público: https://github.com/andrew-apps/advent-of-soroban  (GitHub API: "visibility": "public")
 // Entrego el contrato tal como quedó en la puerta 10: commit 823e77e "dia 10: guardar estado"
 // más la corrección de contar_letras (cuenta caracteres, no bytes) del commit 9d631c8.
+// y el test total_despues_de_tres_firmas ampliado (lee cada id) del commit 9b53a9c.
 // Carpeta: contratos/contracts/libro
 
 // contratos/contracts/libro/src/lib.rs
@@ -206,12 +207,23 @@ fn firmar_y_leer() {
 fn total_despues_de_tres_firmas() {
     let (env, _, client) = setup();
     let ana = Address::generate(&env);
+    let luis = Address::generate(&env);
     assert_eq!(client.total(), 0);
-    for (i, m) in ["uno", "dos", "tres"].iter().enumerate() {
-        assert_eq!(client.firmar(&ana, &texto(&env, m)), i as u32);
+    let firmas = [(&ana, "uno"), (&luis, "dos"), (&ana, "tres")];
+    // Cada firma recibe el siguiente id: 0, 1, 2.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(client.firmar(autor, &texto(&env, m)), i as u32);
     }
     assert_eq!(client.total(), 3);
-    assert_eq!(client.leer(&2).map(|f| f.mensaje), Some(texto(&env, "tres")));
+    // Leo CADA id y compruebo que conserva su propio autor y mensaje.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(
+            client.leer(&(i as u32)),
+            Some(Firma { autor: (*autor).clone(), mensaje: texto(&env, m) })
+        );
+    }
+    // El siguiente id todavía no existe.
+    assert_eq!(client.leer(&3), None);
 }
 
 #[test]
@@ -249,17 +261,17 @@ fn leer_id_inexistente_devuelve_none() {
 
 // $ cd contratos && cargo test
 // Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 59.43s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
 //      Running unittests src/lib.rs 
 //
 // running 8 tests
 // test test::funciones_publicas ... ok
 // test test::contar_letras_cuenta_caracteres_no_bytes ... ok
-// test test::leer_id_inexistente_devuelve_none ... ok
 // test test::firmar_y_leer ... ok
-// test test::saluda_en_espanol ... ok
-// test test::previsualiza_la_firma ... ok
 // test test::limites_del_mensaje ... ok
+// test test::leer_id_inexistente_devuelve_none ... ok
+// test test::previsualiza_la_firma ... ok
+// test test::saluda_en_espanol ... ok
 // test test::total_despues_de_tres_firmas ... ok
 //
 // test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

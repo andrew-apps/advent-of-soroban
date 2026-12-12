@@ -141,16 +141,16 @@ mod tests {
 
 // $ cd rust/dia-07 && cargo test
 // Compiling dia-07 v0.1.0 (rust/dia-07)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
 //      Running unittests src/lib.rs 
 //
 // running 6 tests
+// test tests::mayor_generico ... ok
 // test tests::activos ... ok
+// test tests::formatea_monto_cero ... ok
 // test tests::formatea_montos ... ok
 // test tests::nombre_por_defecto_y_sobrescrito ... ok
-// test tests::mayor_generico ... ok
 // test tests::portafolio_dyn ... ok
-// test tests::formatea_monto_cero ... ok
 //
 // test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 //

@@ -65,11 +65,10 @@ fn saluda_en_espanol() {
 // ✅ Build Complete
 
 // $ cd contratos && cargo test
-// Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+// Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
 //      Running unittests src/lib.rs 
 //
 // running 1 test
 // test test::saluda_en_espanol ... ok
 //
-// test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+// test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -3,6 +3,9 @@
 //
 // Estado de las puertas 1 a 5 de la semana 1: cada una tiene su carpeta, su commit y sus tests en verde.
 // $ git log --oneline
+// 9b53a9c dia 10: el test de tres firmas lee cada id con su autor y mensaje
+// 765f88c evaluaciones: contrato en el estado de cada puerta (8, 9 y 10)
+// 919d17b evaluaciones: incluir test.rs del contrato
 // 9d631c8 dia 04 y 09: más casos de prueba y contar_letras cuenta caracteres
 // d580715 evaluaciones: soluciones con evidencia para pegar en el sitio
 // db2abf5 dia 02: caso borde con u32::MAX en contar_pares
@@ -21,7 +24,7 @@
 //
 // $ for d in rust/dia-0{1..5}; do (cd $d && cargo test); done   (resumen)
 // rust/dia-01: test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-// rust/dia-02: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.56s
+// rust/dia-02: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.17s
 // rust/dia-03: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 // rust/dia-04: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 // rust/dia-05: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

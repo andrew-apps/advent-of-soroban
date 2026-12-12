@@ -2,6 +2,7 @@
 // Commit de la puerta: https://github.com/andrew-apps/advent-of-soroban/commit/6a21899  "dia 11: tests que pasan en verde"
 // Carpeta: contratos/contracts/libro
 // $ git log --oneline -- contratos/contracts/libro
+// 9b53a9c dia 10: el test de tres firmas lee cada id con su autor y mensaje
 // 9d631c8 dia 04 y 09: más casos de prueba y contar_letras cuenta caracteres
 // e923aa5 dia 12: eventos del contrato
 // 6a21899 dia 11: tests que pasan en verde
@@ -227,12 +228,23 @@ fn firmar_y_leer() {
 fn total_despues_de_tres_firmas() {
     let (env, _, client) = setup();
     let ana = Address::generate(&env);
+    let luis = Address::generate(&env);
     assert_eq!(client.total(), 0);
-    for (i, m) in ["uno", "dos", "tres"].iter().enumerate() {
-        assert_eq!(client.firmar(&ana, &texto(&env, m)), i as u32);
+    let firmas = [(&ana, "uno"), (&luis, "dos"), (&ana, "tres")];
+    // Cada firma recibe el siguiente id: 0, 1, 2.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(client.firmar(autor, &texto(&env, m)), i as u32);
     }
     assert_eq!(client.total(), 3);
-    assert_eq!(client.leer(&2).map(|f| f.mensaje), Some(texto(&env, "tres")));
+    // Leo CADA id y compruebo que conserva su propio autor y mensaje.
+    for (i, (autor, m)) in firmas.iter().enumerate() {
+        assert_eq!(
+            client.leer(&(i as u32)),
+            Some(Firma { autor: (*autor).clone(), mensaje: texto(&env, m) })
+        );
+    }
+    // El siguiente id todavía no existe.
+    assert_eq!(client.leer(&3), None);
 }
 
 #[test]
@@ -382,7 +394,7 @@ fn costo_de_firmar_y_ultimas() {
 
 // $ cd contratos && cargo test
 // Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
 //      Running unittests src/lib.rs 
 //
 // running 17 tests
@@ -390,21 +402,21 @@ fn costo_de_firmar_y_ultimas() {
 // test test::cada_firma_emite_exactamente_un_evento ... ok
 // test test::dos_autores_quedan_guardados ... ok
 // test test::emite_evento ... ok
-// test test::evento_con_contenido_completo ... ok
-// test test::funciones_publicas ... ok
-// test test::leer_id_inexistente_devuelve_none ... ok
 // test test::firmar_y_leer ... ok
-// test test::mensaje_vacio_hace_panic - should panic ... ok
-// test test::mensaje_largo_hace_panic - should panic ... ok
+// test test::funciones_publicas ... ok
+// test test::evento_con_contenido_completo ... ok
 // test test::limites_del_mensaje ... ok
-// test test::saluda_en_espanol ... ok
+// test test::mensaje_largo_hace_panic - should panic ... ok
+// test test::leer_id_inexistente_devuelve_none ... ok
 // test test::previsualiza_la_firma ... ok
+// test test::mensaje_vacio_hace_panic - should panic ... ok
+// test test::saluda_en_espanol ... ok
 // test test::try_firmar_devuelve_error_sin_panic ... ok
 // test test::total_despues_de_tres_firmas ... ok
 // test test::ultimas_devuelve_las_mas_recientes ... ok
 // test test::costo_de_firmar_y_ultimas ... ok
 //
-// test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+// test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 //
 // $ git status
 // On branch main

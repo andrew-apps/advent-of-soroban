@@ -92,14 +92,14 @@ mod tests {
 
 // $ cd rust/dia-03 && cargo test
 // Compiling dia-03 v0.1.0 (rust/dia-03)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
 //      Running unittests src/lib.rs 
 //
 // running 4 tests
-// test tests::no_pierdo_mis_palabras ... ok
 // test tests::grita_sin_crear_otro_string ... ok
-// test tests::elige_la_mas_larga ... ok
+// test tests::no_pierdo_mis_palabras ... ok
 // test tests::el_resultado_no_sobrevive_a_sus_entradas ... ok
+// test tests::elige_la_mas_larga ... ok
 //
 // test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 //
