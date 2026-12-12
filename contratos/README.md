@@ -20,12 +20,26 @@ pub trait Contract {
         env: soroban_sdk::Env,
         nombre: soroban_sdk::String,
     ) -> soroban_sdk::Vec<soroban_sdk::String>;
+    fn version(env: soroban_sdk::Env) -> soroban_sdk::Symbol;
+    fn contar_letras(env: soroban_sdk::Env, texto: soroban_sdk::String) -> u32;
+    fn previsualizar(
+        env: soroban_sdk::Env,
+        autor: soroban_sdk::Address,
+        mensaje: soroban_sdk::String,
+    ) -> Firma;
+    fn es_mensaje_valido(env: soroban_sdk::Env, texto: soroban_sdk::String) -> bool;
+}
+#[soroban_sdk::contracttype]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd)]
+pub struct Firma {
+    pub autor: soroban_sdk::Address,
+    pub mensaje: soroban_sdk::String,
 }
 ```
 
 - Cada `pub fn` dentro de `#[contractimpl]` aparece como una función del trait, con sus argumentos y su retorno en tipos de `soroban_sdk` (`String`, `Vec`, `Address`, `Symbol`...).
 - El `env: Env` aparece en la firma, pero no es un argumento que mande quien llama: lo pone el host.
-- Tamaño de `libro.wasm` con `stellar contract build`: **692 bytes**.
+- Tamaño de `libro.wasm` con `stellar contract build`: **1393 bytes**.
 
 ## Por qué un contrato es `no_std` (día 8 · Legendaria)
 
