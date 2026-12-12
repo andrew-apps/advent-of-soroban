@@ -38,6 +38,16 @@ fn funciones_publicas() {
 }
 
 #[test]
+fn contar_letras_cuenta_caracteres_no_bytes() {
+    let (env, _, client) = setup();
+    // "ñandú" tiene 5 letras pero 7 bytes (ñ y ú ocupan 2 bytes cada una).
+    assert_eq!(texto(&env, "ñandú").len(), 7);
+    assert_eq!(client.contar_letras(&texto(&env, "ñandú")), 5);
+    assert_eq!(client.contar_letras(&texto(&env, "")), 0);
+    assert_eq!(client.contar_letras(&texto(&env, "Perú 🇵🇪")), 7);
+}
+
+#[test]
 fn limites_del_mensaje() {
     let (env, _, client) = setup();
     let de = |n: usize| String::from_str(&env, &"a".repeat(n));

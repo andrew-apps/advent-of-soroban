@@ -55,7 +55,7 @@ pub struct FirmaNueva {
 
 - Cada `pub fn` dentro de `#[contractimpl]` aparece como una función del trait, con sus argumentos y su retorno en tipos de `soroban_sdk` (`String`, `Vec`, `Address`, `Symbol`...).
 - El `env: Env` aparece en la firma, pero no es un argumento que mande quien llama: lo pone el host.
-- Tamaño de `libro.wasm` con `stellar contract build`: **4019 bytes**.
+- Tamaño de `libro.wasm` con `stellar contract build`: **4305 bytes**.
 
 ## Por qué un contrato es `no_std` (día 8 · Legendaria)
 
@@ -69,41 +69,3 @@ pub struct FirmaNueva {
   - `panic = "abort"`: un panic aborta sin código de "unwinding"; en Soroban un panic revierte la transacción.
   - `codegen-units = 1` y `lto = true`: optimización de todo el programa a la vez, más lenta de compilar pero con un `.wasm` más chico.
 - **`overflow-checks = true` importa con dinero**: en release Rust normalmente deja que un entero "dé la vuelta" (`u64::MAX + 1 == 0`). En un contrato eso convertiría un saldo enorme en cero, o un retiro en un depósito gigante. Con la opción activa, un desborde hace panic y la transacción entera se revierte, así el estado nunca queda con un número falso.
-
-## Almacenamiento y TTL (día 10 · Legendaria)
-
-- `Total` vive en `instance()` (un contador ligado al contrato) y cada `Firma(id)` en `persistent()` (datos que deben durar).
-- Cada vez que se firma, extiendo el TTL de la instancia y de la firma nueva con `extend_ttl(TTL_UMBRAL, TTL_EXTENDER_A)`:
-  - **Umbral: 7 días** (`7 × 17 280 = 120 960` ledgers). Si al TTL le queda menos de eso, se extiende; si le queda más, no se hace nada y no se paga.
-  - **Extender a: 30 días** (`30 × 17 280 = 518 400` ledgers).
-  - Elegí 7/30 porque un libro de visitas recibe firmas seguido: cada firma nueva renueva la instancia, y una semana de margen evita pagar extensiones en cada llamada.
-- **Costo en renta**: la renta se paga en el momento de extender, en proporción al tamaño de la entrada (bytes) × los ledgers que se agregan, con una tarifa que fija la red y que cambia con la configuración de Stellar. Una firma pesa pocos cientos de bytes, así que extenderla 30 días cuesta una fracción pequeña de XLM; el número exacto lo devuelve la simulación de la transacción (`stellar contract invoke ... --sim-only` o el `minResourceFee` del RPC). No lo medí en testnet.
-- **Firma archivada**: si nadie extiende su TTL, la entrada `persistent` se archiva. No se pierde: queda fuera del estado activo y `leer` no puede leerla hasta que alguien envíe una operación `RestoreFootprint` (pagando la renta de restauración). Las entradas `temporary` sí se borran para siempre; por eso las firmas no van ahí.
-
-## Costo medido (día 11 · Legendaria)
-
-Medido con `env.cost_estimate().budget()` en el test `costo_de_firmar_y_ultimas` (entorno simulado, soroban-sdk 29):
-
-| Llamada | CPU (instrucciones) | Memoria (bytes) |
-| --- | --- | --- |
-| `firmar` (firma n.º 1) | 60 361 | 28 594 |
-| `firmar` (firma n.º 50) | 123 894 | 45 997 |
-| `ultimas(5)` con 50 firmas | 173 479 | 81 361 |
-| `ultimas(50)` con 50 firmas | 1 954 048 | 739 891 |
-
-- **¿Crece el costo de `firmar`?** Poco, y no en proporción a las firmas: el contrato siempre lee `Total` y escribe una sola clave nueva. En el entorno de pruebas subió de ~60 k a ~124 k instrucciones entre la firma 1 y la 50, probablemente porque el host simulado arrastra el estado de las llamadas anteriores en el mismo `Env`; en la red cada transacción solo carga las claves que declara. Lo importante es que no se multiplica por 50.
-- **¿Y el de `ultimas`?** Sí: es lineal en `n`, porque lee una entrada de almacenamiento por cada firma que devuelve (~39 k instrucciones por firma). Por eso conviene limitar `n` (por ejemplo a 20) cuando el contrato vaya a la red.
-
-## Esquema de eventos (día 12 · Legendaria)
-
-`firmar` publica un evento `FirmaNueva` al final, solo si todo salió bien:
-
-| Parte | Contenido |
-| --- | --- |
-| Tema 1 | `firma_nueva` (nombre del struct en snake_case) |
-| Tema 2 | `autor: Address` |
-| Datos | `{ id: u32, largo: u32 }` |
-
-- **"Todas las firmas de Ana"**: como el autor es un tema, una dApp pide al RPC `getEvents` con un filtro por el id del contrato y los temas `["firma_nueva", <Address de Ana>]`. El RPC filtra en el servidor y no hace falta bajar todos los eventos. Para "todas las firmas" basta `["firma_nueva", "*"]`.
-- El `id` en los datos permite llamar luego a `leer(id)` y obtener el mensaje completo desde el almacenamiento.
-- **¿Mensaje completo en el evento?** No lo incluyo. Los eventos se cobran por tamaño, así que un mensaje de hasta 140 bytes encarecería cada firma, y el mensaje ya está guardado en `persistent()`. Incluirlo solo valdría la pena si la dApp quisiera mostrar un feed sin hacer una lectura extra por firma; el costo sería pagar esos bytes dos veces (almacenamiento + evento). Además, el RPC guarda los eventos unos 7 días, así que no sirven como registro permanente.

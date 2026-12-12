@@ -52,8 +52,16 @@ impl Libro {
         symbol_short!("v1")
     }
 
+    /// Cuenta caracteres, no bytes: en UTF-8 la "ñ" o la "á" ocupan 2 bytes.
+    /// Un carácter empieza en todo byte que NO sea de continuación (10xxxxxx).
     pub fn contar_letras(texto: String) -> u32 {
-        texto.len()
+        let mut letras = 0;
+        for byte in texto.to_bytes().iter() {
+            if byte & 0b1100_0000 != 0b1000_0000 {
+                letras += 1;
+            }
+        }
+        letras
     }
 
     /// Un mensaje válido tiene de 1 a 140 bytes.
