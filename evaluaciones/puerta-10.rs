@@ -2,6 +2,7 @@
 // Entrego el contrato tal como quedó en la puerta 10: commit 823e77e "dia 10: guardar estado"
 // más la corrección de contar_letras (cuenta caracteres, no bytes) del commit 9d631c8.
 // y el test total_despues_de_tres_firmas ampliado (lee cada id) del commit 9b53a9c.
+// y el test saluda_nombres_con_acentos_y_vacio del commit 7300565.
 // Carpeta: contratos/contracts/libro
 
 // contratos/contracts/libro/src/lib.rs
@@ -149,6 +150,24 @@ fn saluda_en_espanol() {
     assert_eq!(palabras, vec![&env, texto(&env, "Hola"), texto(&env, "Ana")]);
 }
 
+#[test]
+fn saluda_nombres_con_acentos_y_vacio() {
+    let (env, _, client) = setup();
+    // Los acentos y la ñ llegan intactos: el contrato no toca el nombre.
+    assert_eq!(
+        client.hola(&texto(&env, "Begoña")),
+        vec![&env, texto(&env, "Hola"), texto(&env, "Begoña")]
+    );
+    assert_eq!(
+        client.hola(&texto(&env, "José")),
+        vec![&env, texto(&env, "Hola"), texto(&env, "José")]
+    );
+    // Con un nombre vacío igual responde, en dos partes.
+    let vacio = client.hola(&texto(&env, ""));
+    assert_eq!(vacio.len(), 2);
+    assert_eq!(vacio.get(0), Some(texto(&env, "Hola")));
+}
+
 // ---------- Día 9 ----------
 
 #[test]
@@ -261,17 +280,18 @@ fn leer_id_inexistente_devuelve_none() {
 
 // $ cd contratos && cargo test
 // Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.07s
 //      Running unittests src/lib.rs 
 //
-// running 8 tests
-// test test::funciones_publicas ... ok
+// running 9 tests
 // test test::contar_letras_cuenta_caracteres_no_bytes ... ok
+// test test::funciones_publicas ... ok
 // test test::firmar_y_leer ... ok
-// test test::limites_del_mensaje ... ok
 // test test::leer_id_inexistente_devuelve_none ... ok
 // test test::previsualiza_la_firma ... ok
+// test test::saluda_nombres_con_acentos_y_vacio ... ok
 // test test::saluda_en_espanol ... ok
+// test test::limites_del_mensaje ... ok
 // test test::total_despues_de_tres_firmas ... ok
 //
-// test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+// test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
