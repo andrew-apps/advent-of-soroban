@@ -15,16 +15,20 @@ impl Billetera {
     }
 
     pub fn depositar(&mut self, monto: u64) {
-        self.saldo += monto;
+        self.saldo = self.saldo.saturating_add(monto);
     }
 
     /// Devuelve false (y no cambia nada) si no alcanza el saldo.
     pub fn retirar(&mut self, monto: u64) -> bool {
-        if monto > self.saldo {
-            return false;
+        // checked_sub devuelve None si el saldo no alcanza: no hay forma
+        // de restar de más ni de olvidar la comparación.
+        match self.saldo.checked_sub(monto) {
+            Some(restante) => {
+                self.saldo = restante;
+                true
+            }
+            None => false,
         }
-        self.saldo -= monto;
-        true
     }
 }
 
