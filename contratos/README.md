@@ -71,3 +71,17 @@ pub struct Firma {
   - Elegí 7/30 porque un libro de visitas recibe firmas seguido: cada firma nueva renueva la instancia, y una semana de margen evita pagar extensiones en cada llamada.
 - **Costo en renta**: la renta se paga en el momento de extender, en proporción al tamaño de la entrada (bytes) × los ledgers que se agregan, con una tarifa que fija la red y que cambia con la configuración de Stellar. Una firma pesa pocos cientos de bytes, así que extenderla 30 días cuesta una fracción pequeña de XLM; el número exacto lo devuelve la simulación de la transacción (`stellar contract invoke ... --sim-only` o el `minResourceFee` del RPC). No lo medí en testnet.
 - **Firma archivada**: si nadie extiende su TTL, la entrada `persistent` se archiva. No se pierde: queda fuera del estado activo y `leer` no puede leerla hasta que alguien envíe una operación `RestoreFootprint` (pagando la renta de restauración). Las entradas `temporary` sí se borran para siempre; por eso las firmas no van ahí.
+
+## Costo medido (día 11 · Legendaria)
+
+Medido con `env.cost_estimate().budget()` en el test `costo_de_firmar_y_ultimas` (entorno simulado, soroban-sdk 29):
+
+| Llamada | CPU (instrucciones) | Memoria (bytes) |
+| --- | --- | --- |
+| `firmar` (firma n.º 1) | 60 361 | 28 594 |
+| `firmar` (firma n.º 50) | 123 894 | 45 997 |
+| `ultimas(5)` con 50 firmas | 173 479 | 81 361 |
+| `ultimas(50)` con 50 firmas | 1 954 048 | 739 891 |
+
+- **¿Crece el costo de `firmar`?** Poco, y no en proporción a las firmas: el contrato siempre lee `Total` y escribe una sola clave nueva. En el entorno de pruebas subió de ~60 k a ~124 k instrucciones entre la firma 1 y la 50, probablemente porque el host simulado arrastra el estado de las llamadas anteriores en el mismo `Env`; en la red cada transacción solo carga las claves que declara. Lo importante es que no se multiplica por 50.
+- **¿Y el de `ultimas`?** Sí: es lineal en `n`, porque lee una entrada de almacenamiento por cada firma que devuelve (~39 k instrucciones por firma). Por eso conviene limitar `n` (por ejemplo a 20) cuando el contrato vaya a la red.

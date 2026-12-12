@@ -93,3 +93,87 @@ fn leer_id_inexistente_devuelve_none() {
     assert_eq!(client.leer(&u32::MAX), None);
 }
 
+#[test]
+fn dos_autores_quedan_guardados() {
+    let (env, _, client) = setup();
+    let ana = Address::generate(&env);
+    let luis = Address::generate(&env);
+    client.firmar(&ana, &texto(&env, "soy Ana"));
+    client.firmar(&luis, &texto(&env, "soy Luis"));
+    assert_eq!(client.leer(&0), Some(Firma { autor: ana, mensaje: texto(&env, "soy Ana") }));
+    assert_eq!(client.leer(&1), Some(Firma { autor: luis, mensaje: texto(&env, "soy Luis") }));
+}
+
+#[test]
+fn ultimas_devuelve_las_mas_recientes() {
+    let (env, _, client) = setup();
+    let ana = Address::generate(&env);
+    for m in ["a", "b", "c", "d"] {
+        client.firmar(&ana, &texto(&env, m));
+    }
+    let ultimas = client.ultimas(&2);
+    assert_eq!(ultimas.len(), 2);
+    assert_eq!(ultimas.get(0).map(|f| f.mensaje), Some(texto(&env, "d")));
+    assert_eq!(ultimas.get(1).map(|f| f.mensaje), Some(texto(&env, "c")));
+    assert_eq!(client.ultimas(&10).len(), 4);
+    assert_eq!(client.ultimas(&0).len(), 0);
+}
+
+#[test]
+#[should_panic(expected = "mensaje invalido")]
+fn mensaje_vacio_hace_panic() {
+    let (env, _, client) = setup();
+    client.firmar(&Address::generate(&env), &texto(&env, ""));
+}
+
+#[test]
+#[should_panic(expected = "mensaje invalido")]
+fn mensaje_largo_hace_panic() {
+    let (env, _, client) = setup();
+    client.firmar(&Address::generate(&env), &String::from_str(&env, &"a".repeat(141)));
+}
+
+#[test]
+fn try_firmar_devuelve_error_sin_panic() {
+    let (env, _, client) = setup();
+    assert!(client.try_firmar(&Address::generate(&env), &texto(&env, "")).is_err());
+    assert_eq!(client.total(), 0);
+}
+
+// ---------- Legendaria día 11: costo ----------
+
+#[test]
+fn costo_de_firmar_y_ultimas() {
+    let (env, _, client) = setup();
+    let ana = Address::generate(&env);
+    let mensaje = texto(&env, "una firma de prueba");
+
+    let mut costos_firmar = std::vec::Vec::new();
+    for i in 0..50u32 {
+        env.cost_estimate().budget().reset_default();
+        client.firmar(&ana, &mensaje);
+        if i == 0 || i == 49 {
+            let b = env.cost_estimate().budget();
+            costos_firmar.push((i + 1, b.cpu_instruction_cost(), b.memory_bytes_cost()));
+        }
+    }
+    env.cost_estimate().budget().reset_default();
+    client.ultimas(&5);
+    let b = env.cost_estimate().budget();
+    let ultimas_5 = (b.cpu_instruction_cost(), b.memory_bytes_cost());
+    env.cost_estimate().budget().reset_default();
+    client.ultimas(&50);
+    let b = env.cost_estimate().budget();
+    let ultimas_50 = (b.cpu_instruction_cost(), b.memory_bytes_cost());
+
+    std::println!("firmar (n, cpu, mem): {:?}", costos_firmar);
+    std::println!("ultimas(5)  (cpu, mem): {:?}", ultimas_5);
+    std::println!("ultimas(50) (cpu, mem): {:?}", ultimas_50);
+    // firmar toca siempre las mismas claves: su costo no se multiplica por 50
+    // aunque haya 50 veces más firmas guardadas.
+    let (_, cpu_1, _) = costos_firmar[0];
+    let (_, cpu_50, _) = costos_firmar[1];
+    assert!(cpu_50 < cpu_1 * 5);
+    // El de ultimas crece con n.
+    assert!(ultimas_50.0 > ultimas_5.0 * 3);
+}
