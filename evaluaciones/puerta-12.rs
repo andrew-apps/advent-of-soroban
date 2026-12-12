@@ -2,8 +2,6 @@
 // Commit de la puerta: https://github.com/andrew-apps/advent-of-soroban/commit/e923aa5  "dia 12: eventos del contrato"
 // Carpeta: contratos/contracts/libro
 // $ git log --oneline -- contratos/contracts/libro
-// 9b53a9c dia 10: el test de tres firmas lee cada id con su autor y mensaje
-// 9d631c8 dia 04 y 09: más casos de prueba y contar_letras cuenta caracteres
 // e923aa5 dia 12: eventos del contrato
 // 6a21899 dia 11: tests que pasan en verde
 // 823e77e dia 10: guardar estado
@@ -65,16 +63,8 @@ impl Libro {
         symbol_short!("v1")
     }
 
-    /// Cuenta caracteres, no bytes: en UTF-8 la "ñ" o la "á" ocupan 2 bytes.
-    /// Un carácter empieza en todo byte que NO sea de continuación (10xxxxxx).
     pub fn contar_letras(texto: String) -> u32 {
-        let mut letras = 0;
-        for byte in texto.to_bytes().iter() {
-            if byte & 0b1100_0000 != 0b1000_0000 {
-                letras += 1;
-            }
-        }
-        letras
+        texto.len()
     }
 
     /// Un mensaje válido tiene de 1 a 140 bytes.
@@ -180,16 +170,6 @@ fn funciones_publicas() {
 }
 
 #[test]
-fn contar_letras_cuenta_caracteres_no_bytes() {
-    let (env, _, client) = setup();
-    // "ñandú" tiene 5 letras pero 7 bytes (ñ y ú ocupan 2 bytes cada una).
-    assert_eq!(texto(&env, "ñandú").len(), 7);
-    assert_eq!(client.contar_letras(&texto(&env, "ñandú")), 5);
-    assert_eq!(client.contar_letras(&texto(&env, "")), 0);
-    assert_eq!(client.contar_letras(&texto(&env, "Perú 🇵🇪")), 7);
-}
-
-#[test]
 fn limites_del_mensaje() {
     let (env, _, client) = setup();
     let de = |n: usize| String::from_str(&env, &"a".repeat(n));
@@ -228,23 +208,12 @@ fn firmar_y_leer() {
 fn total_despues_de_tres_firmas() {
     let (env, _, client) = setup();
     let ana = Address::generate(&env);
-    let luis = Address::generate(&env);
     assert_eq!(client.total(), 0);
-    let firmas = [(&ana, "uno"), (&luis, "dos"), (&ana, "tres")];
-    // Cada firma recibe el siguiente id: 0, 1, 2.
-    for (i, (autor, m)) in firmas.iter().enumerate() {
-        assert_eq!(client.firmar(autor, &texto(&env, m)), i as u32);
+    for (i, m) in ["uno", "dos", "tres"].iter().enumerate() {
+        assert_eq!(client.firmar(&ana, &texto(&env, m)), i as u32);
     }
     assert_eq!(client.total(), 3);
-    // Leo CADA id y compruebo que conserva su propio autor y mensaje.
-    for (i, (autor, m)) in firmas.iter().enumerate() {
-        assert_eq!(
-            client.leer(&(i as u32)),
-            Some(Firma { autor: (*autor).clone(), mensaje: texto(&env, m) })
-        );
-    }
-    // El siguiente id todavía no existe.
-    assert_eq!(client.leer(&3), None);
+    assert_eq!(client.leer(&2).map(|f| f.mensaje), Some(texto(&env, "tres")));
 }
 
 #[test]
@@ -394,20 +363,19 @@ fn costo_de_firmar_y_ultimas() {
 
 // $ cd contratos && cargo test
 // Compiling libro v0.0.0 (contratos/contracts/libro)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
 //      Running unittests src/lib.rs 
 //
-// running 17 tests
-// test test::contar_letras_cuenta_caracteres_no_bytes ... ok
+// running 16 tests
+// test test::emite_evento ... ok
 // test test::cada_firma_emite_exactamente_un_evento ... ok
 // test test::dos_autores_quedan_guardados ... ok
-// test test::emite_evento ... ok
-// test test::firmar_y_leer ... ok
 // test test::funciones_publicas ... ok
+// test test::firmar_y_leer ... ok
 // test test::evento_con_contenido_completo ... ok
+// test test::leer_id_inexistente_devuelve_none ... ok
 // test test::limites_del_mensaje ... ok
 // test test::mensaje_largo_hace_panic - should panic ... ok
-// test test::leer_id_inexistente_devuelve_none ... ok
 // test test::previsualiza_la_firma ... ok
 // test test::mensaje_vacio_hace_panic - should panic ... ok
 // test test::saluda_en_espanol ... ok
@@ -416,7 +384,7 @@ fn costo_de_firmar_y_ultimas() {
 // test test::ultimas_devuelve_las_mas_recientes ... ok
 // test test::costo_de_firmar_y_ultimas ... ok
 //
-// test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+// test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 //
 // $ git status
 // On branch main

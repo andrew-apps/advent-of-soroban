@@ -178,14 +178,14 @@ mod tests {
 
 // $ cd rust/dia-04 && cargo test
 // Compiling dia-04 v0.1.0 (rust/dia-04)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
 //      Running unittests src/lib.rs 
 //
 // running 6 tests
-// test tests::aplica_secuencia_con_historial ... ok
 // test tests::retirar_sin_saldo_no_cambia_nada ... ok
-// test tests::deposita_y_retira ... ok
 // test tests::passphrases ... ok
+// test tests::aplica_secuencia_con_historial ... ok
+// test tests::deposita_y_retira ... ok
 // test tests::retirar_todo_deja_cero ... ok
 // test tests::se_muestra_bonito ... ok
 //

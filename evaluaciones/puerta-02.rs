@@ -110,18 +110,18 @@ mod tests {
 
 // $ cd rust/dia-02 && cargo test
 // Compiling dia-02 v0.1.0 (rust/dia-02)
-//     Finished `test` profile [optimized + debuginfo] target(s) in 0.10s
+//     Finished `test` profile [optimized + debuginfo] target(s) in 0.11s
 //      Running unittests src/lib.rs 
 //
 // running 6 tests
 // test tests::convierte_stroops ... ok
 // test tests::cuenta_pares_bordes ... ok
+// test tests::suma_tope_con_maximo ... ok
 // test tests::cuenta_pares ... ok
 // test tests::suma_segura_con_maximo ... ok
-// test tests::suma_tope_con_maximo ... ok
 // test tests::cuenta_pares_valor_maximo ... ok
 //
-// test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.05s
+// test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.09s
 //
 // $ git status
 // On branch main
