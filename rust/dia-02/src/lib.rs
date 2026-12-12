@@ -59,6 +59,14 @@ mod tests {
     }
 
     #[test]
+    fn cuenta_pares_valor_maximo() {
+        // Entre 1 y u32::MAX (4 294 967 295, impar) hay exactamente u32::MAX / 2 pares.
+        // `cuenta` es u32 y llega como mucho a 2 147 483 647, así que no se desborda.
+        assert_eq!(contar_pares(u32::MAX), 2_147_483_647);
+        assert_eq!(contar_pares(u32::MAX - 1), 2_147_483_647);
+    }
+
+    #[test]
     fn convierte_stroops() {
         assert_eq!(stroops_a_xlm(25_000_000), (2, 5_000_000));
         assert_eq!(stroops_a_xlm(0), (0, 0));
