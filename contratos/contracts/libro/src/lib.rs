@@ -1,6 +1,6 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contractimpl, contracttype, symbol_short, vec, Address, Env, String,
+    contract, contractevent, contractimpl, contracttype, symbol_short, vec, Address, Env, String,
     Symbol, Vec,
 };
 
@@ -26,6 +26,17 @@ pub struct Firma {
 pub enum DataKey {
     Total,
     Firma(u32),
+}
+
+/// Evento: alguien firmó el libro.
+/// Temas: ["firma_nueva", autor]  ·  Datos: { id, largo }
+#[contractevent]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FirmaNueva {
+    #[topic]
+    pub autor: Address,
+    pub id: u32,
+    pub largo: u32,
 }
 
 #[contract]
@@ -60,13 +71,14 @@ impl Libro {
         if !Self::es_mensaje_valido(mensaje.clone()) {
             panic!("mensaje invalido: debe tener de 1 a 140 bytes");
         }
+        let largo = mensaje.len();
 
         let id: u32 = env.storage().instance().get(&DataKey::Total).unwrap_or(0);
 
         let clave = DataKey::Firma(id);
         env.storage().persistent().set(
             &clave,
-            &Firma { autor, mensaje },
+            &Firma { autor: autor.clone(), mensaje },
         );
         env.storage()
             .persistent()
@@ -74,6 +86,9 @@ impl Libro {
 
         env.storage().instance().set(&DataKey::Total, &(id + 1));
         env.storage().instance().extend_ttl(TTL_UMBRAL, TTL_EXTENDER_A);
+
+        // El evento va al final, cuando todo lo anterior salió bien.
+        FirmaNueva { autor, id, largo }.publish(&env);
         id
     }
 

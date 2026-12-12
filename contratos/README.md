@@ -43,11 +43,19 @@ pub struct Firma {
     pub autor: soroban_sdk::Address,
     pub mensaje: soroban_sdk::String,
 }
+#[soroban_sdk::contractevent(topics = ["firma_nueva"], data_format = "map")]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd)]
+pub struct FirmaNueva {
+    #[topic]
+    pub autor: soroban_sdk::Address,
+    pub id: u32,
+    pub largo: u32,
+}
 ```
 
 - Cada `pub fn` dentro de `#[contractimpl]` aparece como una función del trait, con sus argumentos y su retorno en tipos de `soroban_sdk` (`String`, `Vec`, `Address`, `Symbol`...).
 - El `env: Env` aparece en la firma, pero no es un argumento que mande quien llama: lo pone el host.
-- Tamaño de `libro.wasm` con `stellar contract build`: **3445 bytes**.
+- Tamaño de `libro.wasm` con `stellar contract build`: **4019 bytes**.
 
 ## Por qué un contrato es `no_std` (día 8 · Legendaria)
 
@@ -85,3 +93,17 @@ Medido con `env.cost_estimate().budget()` en el test `costo_de_firmar_y_ultimas`
 
 - **¿Crece el costo de `firmar`?** Poco, y no en proporción a las firmas: el contrato siempre lee `Total` y escribe una sola clave nueva. En el entorno de pruebas subió de ~60 k a ~124 k instrucciones entre la firma 1 y la 50, probablemente porque el host simulado arrastra el estado de las llamadas anteriores en el mismo `Env`; en la red cada transacción solo carga las claves que declara. Lo importante es que no se multiplica por 50.
 - **¿Y el de `ultimas`?** Sí: es lineal en `n`, porque lee una entrada de almacenamiento por cada firma que devuelve (~39 k instrucciones por firma). Por eso conviene limitar `n` (por ejemplo a 20) cuando el contrato vaya a la red.
+
+## Esquema de eventos (día 12 · Legendaria)
+
+`firmar` publica un evento `FirmaNueva` al final, solo si todo salió bien:
+
+| Parte | Contenido |
+| --- | --- |
+| Tema 1 | `firma_nueva` (nombre del struct en snake_case) |
+| Tema 2 | `autor: Address` |
+| Datos | `{ id: u32, largo: u32 }` |
+
+- **"Todas las firmas de Ana"**: como el autor es un tema, una dApp pide al RPC `getEvents` con un filtro por el id del contrato y los temas `["firma_nueva", <Address de Ana>]`. El RPC filtra en el servidor y no hace falta bajar todos los eventos. Para "todas las firmas" basta `["firma_nueva", "*"]`.
+- El `id` en los datos permite llamar luego a `leer(id)` y obtener el mensaje completo desde el almacenamiento.
+- **¿Mensaje completo en el evento?** No lo incluyo. Los eventos se cobran por tamaño, así que un mensaje de hasta 140 bytes encarecería cada firma, y el mensaje ya está guardado en `persistent()`. Incluirlo solo valdría la pena si la dApp quisiera mostrar un feed sin hacer una lectura extra por firma; el costo sería pagar esos bytes dos veces (almacenamiento + evento). Además, el RPC guarda los eventos unos 7 días, así que no sirven como registro permanente.

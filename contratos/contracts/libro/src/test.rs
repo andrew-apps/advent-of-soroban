@@ -4,8 +4,8 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::Address as _,
-    vec, Address, Env, String,
+    testutils::{Address as _, Events},
+    vec, Address, Env, Event, String,
 };
 
 fn setup() -> (Env, Address, LibroClient<'static>) {
@@ -138,6 +138,40 @@ fn try_firmar_devuelve_error_sin_panic() {
     let (env, _, client) = setup();
     assert!(client.try_firmar(&Address::generate(&env), &texto(&env, "")).is_err());
     assert_eq!(client.total(), 0);
+}
+
+// ---------- Día 12 ----------
+
+#[test]
+fn emite_evento() {
+    let (env, _, client) = setup();
+    client.firmar(&Address::generate(&env), &texto(&env, "hola"));
+    assert_eq!(env.events().all().events().len(), 1);
+}
+
+#[test]
+fn evento_con_contenido_completo() {
+    let (env, contrato, client) = setup();
+    let ana = Address::generate(&env);
+    client.firmar(&ana, &texto(&env, "hola"));
+    assert_eq!(
+        env.events().all(),
+        std::vec![FirmaNueva { autor: ana, id: 0, largo: 4 }.to_xdr(&env, &contrato)]
+    );
+}
+
+#[test]
+fn cada_firma_emite_exactamente_un_evento() {
+    let (env, contrato, client) = setup();
+    let ana = Address::generate(&env);
+    let luis = Address::generate(&env);
+    client.firmar(&ana, &texto(&env, "uno"));
+    assert_eq!(env.events().all().filter_by_contract(&contrato).events().len(), 1);
+    client.firmar(&luis, &texto(&env, "dos!"));
+    assert_eq!(
+        env.events().all(),
+        std::vec![FirmaNueva { autor: luis, id: 1, largo: 4 }.to_xdr(&env, &contrato)]
+    );
 }
 
 // ---------- Legendaria día 11: costo ----------
