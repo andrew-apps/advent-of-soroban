@@ -2,6 +2,7 @@
 // Commit de la puerta: https://github.com/andrew-apps/advent-of-soroban/commit/e8908e5  "dia 04: structs y enums"
 // Carpeta: rust/dia-04
 // $ git log --oneline -- rust/dia-04
+// 9d631c8 dia 04 y 09: más casos de prueba y contar_letras cuenta caracteres
 // c71b3ba dia 06: repaso
 // e8908e5 dia 04: structs y enums
 //
@@ -112,6 +113,27 @@ mod tests {
     }
 
     #[test]
+    fn retirar_sin_saldo_no_cambia_nada() {
+        let mut b = Billetera::nueva("Ana");
+        assert!(!b.retirar(1)); // billetera nueva: saldo 0
+        assert_eq!(b.saldo, 0);
+        b.depositar(50);
+        assert!(!b.retirar(51)); // falta 1: devuelve false
+        assert_eq!(b.saldo, 50); // y el saldo queda igual
+    }
+
+    #[test]
+    fn retirar_todo_deja_cero() {
+        let mut b = Billetera::nueva("Ana");
+        b.depositar(30);
+        b.depositar(20); // los depósitos se acumulan
+        assert_eq!(b.saldo, 50);
+        assert!(b.retirar(50));
+        assert_eq!(b.saldo, 0);
+        assert_eq!(b.duenio, "Ana");
+    }
+
+    #[test]
     fn passphrases() {
         assert_eq!(Red::Testnet.passphrase(), "Test SDF Network ; September 2015");
         assert_eq!(Red::Mainnet.passphrase(), "Public Global Stellar Network ; September 2015");
@@ -159,13 +181,15 @@ mod tests {
 //     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
 //      Running unittests src/lib.rs 
 //
-// running 4 tests
+// running 6 tests
+// test tests::retirar_sin_saldo_no_cambia_nada ... ok
 // test tests::passphrases ... ok
 // test tests::aplica_secuencia_con_historial ... ok
 // test tests::deposita_y_retira ... ok
+// test tests::retirar_todo_deja_cero ... ok
 // test tests::se_muestra_bonito ... ok
 //
-// test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+// test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 //
 // $ git status
 // On branch main

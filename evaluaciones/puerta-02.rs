@@ -114,14 +114,14 @@ mod tests {
 //      Running unittests src/lib.rs 
 //
 // running 6 tests
-// test tests::convierte_stroops ... ok
 // test tests::cuenta_pares_bordes ... ok
+// test tests::convierte_stroops ... ok
+// test tests::suma_segura_con_maximo ... ok
 // test tests::suma_tope_con_maximo ... ok
 // test tests::cuenta_pares ... ok
-// test tests::suma_segura_con_maximo ... ok
 // test tests::cuenta_pares_valor_maximo ... ok
 //
-// test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.09s
+// test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.03s
 //
 // $ git status
 // On branch main

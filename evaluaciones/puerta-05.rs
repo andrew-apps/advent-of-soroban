@@ -198,18 +198,18 @@ mod tests {
 
 // $ cd rust/dia-05 && cargo test
 // Compiling dia-05 v0.1.0 (rust/dia-05)
-//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+//     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
 //      Running unittests src/lib.rs 
 //
 // running 10 tests
-// test tests::errores_claros ... ok
 // test tests::busca_por_duenio ... ok
-// test tests::rechaza_mas_de_7_decimales ... ok
+// test tests::errores_claros ... ok
 // test tests::detecta_desborde ... ok
+// test tests::rechaza_mas_de_7_decimales ... ok
 // test tests::rechaza_negativos ... ok
-// test tests::parsea_decimales ... ok
 // test tests::rechaza_texto_invalido ... ok
 // test tests::rechaza_vacio ... ok
+// test tests::parsea_decimales ... ok
 // test tests::transferencia_fallida_no_toca_el_destino ... ok
 // test tests::transfiere_si_alcanza ... ok
 //

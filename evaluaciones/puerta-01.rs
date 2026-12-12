@@ -64,10 +64,10 @@ mod tests {
 //      Running unittests src/lib.rs 
 //
 // running 5 tests
-// test tests::saluda_en_ingles ... ok
-// test tests::idioma_desconocido_usa_espanol ... ok
-// test tests::saluda_en_portugues ... ok
 // test tests::saluda_en_espanol ... ok
+// test tests::idioma_desconocido_usa_espanol ... ok
+// test tests::saluda_en_ingles ... ok
+// test tests::saluda_en_portugues ... ok
 // test tests::saluda_por_nombre ... ok
 //
 // test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
