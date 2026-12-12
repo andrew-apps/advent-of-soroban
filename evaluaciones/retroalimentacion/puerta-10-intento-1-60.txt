@@ -1,0 +1,18 @@
+PUNTAJE
+
+60 / 100
+
+Cumple parcialmente
+
+La implementación de `firmar`, `leer` y `total` en `lib.rs` es coherente con el concepto: usa `instance()` para el contador `Total`, `persistent()` para `DataKey::Firma(id)` y `leer` devuelve `Option Firma ` con `get`. Sin embargo, el criterio exige tests que firmen varias veces, lean cada firma por id y verifiquen que un id inexistente devuelve `None`, y el contenido de `mod test` no aparece en el código recibido. Solo hay nombres de tests en un bloque de texto, que no puedo verificar leyendo el código y no tomo como prueba de ejecución. Por eso no puedo marcar cumplimiento completo. Tampoco he compilado ni ejecutado nada.
+
+Pista personalizada
+
+Abre `mod test` y revisa si hay un test que firme al menos tres veces, lea cada id devuelto y compare el resultado con lo que escribiste. Añade o revisa una aserción que llame a `leer` con un id que nunca se firmó y espere `None`. Después de eso, vuelve a evaluar el criterio con el contenido real del test.
+
+Evidencia de la revisión
+En `firmar`, el id se lee de `instance().get( DataKey::Total)`, se guarda `Firma   autor, mensaje  ` con `persistent().set` en `DataKey::Firma(id)` y luego se escribe `id   1` en `Total`.
+`leer` devuelve `env.storage().persistent().get( DataKey::Firma(id))`, un `Option Firma ` que es `None` cuando la clave no existe.
+El bloque de salida de tests lista nombres como `firmar_y_leer`, `leer_id_inexistente_devuelve_none` y `total_despues_de_tres_firmas`, pero sin el código de `test.rs` no puedo confirmar qué comprueban.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

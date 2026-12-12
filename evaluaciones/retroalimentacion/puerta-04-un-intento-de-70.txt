@@ -1,0 +1,18 @@
+PUNTAJE
+
+70 / 100
+
+Cumple parcialmente
+
+El código implementa `nueva`, `depositar` y `retirar`, y `retirar` devuelve false sin modificar el saldo cuando no alcanza. Los `match` sobre `Red` y `Operacion` cubren todas las variantes sin usar `_`, lo que cumple ese requisito por lectura. No puedo confirmar que `cargo test` pase en verde: el registro de ejecución del texto no lo puedo verificar, así que el criterio queda parcial. Además, el código parece venir de un repositorio externo, no de un intento tuyo en la ruta, por lo que tampoco puedo confirmar que sea tu trabajo.
+
+Pista personalizada
+
+Para cerrar el criterio, ejecuta `cargo test` en tu propia copia del proyecto y revisa que los seis tests pasen  si quieres, pega aquí tu `impl Billetera` y el resultado de la ejecución para evaluarlo como tu trabajo. Revisa también si tu `retirar` deja el saldo intacto cuando el monto es mayor que el saldo.
+
+Evidencia de la revisión
+`retirar` usa `self.saldo.checked_sub(monto)` y devuelve false en el caso `None` sin cambiar el saldo.
+`Red::passphrase` usa `match self` con `Red::Testnet` y `Red::Mainnet`, sin brazo `_`.
+`aplicar` usa `match  op` con `Operacion::Deposito` y `Operacion::Retiro`, sin brazo `_`.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

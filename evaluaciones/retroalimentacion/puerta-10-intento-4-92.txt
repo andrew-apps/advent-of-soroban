@@ -1,0 +1,18 @@
+PUNTAJE
+
+92 / 100
+
+Cumple el criterio
+
+Por lectura, el código cumple el criterio de éxito: `total_despues_de_tres_firmas` firma tres veces, comprueba los ids 0, 1 y 2 y lee cada firma por id, y `leer_id_inexistente_devuelve_none` verifica que `leer` devuelve None para ids inexistentes. `firmar` guarda cada `Firma` en `persistent()` con `DataKey::Firma(id)`, incrementa el total en `instance()` y llama a `extend_ttl`, como pide la ruta. No he compilado ni ejecutado los tests, ni he comprobado el repositorio, los commits o la salida de `cargo test` que se mencionan en los comentarios, porque son datos no verificables aquí.
+
+Pista personalizada
+
+El siguiente paso es comprobar que la renta funciona: añade un test que cree una firma y verifique que sigue legible tras avanzar el ledger con `env.ledger()` más allá de TTL_UMBRAL pero dentro de TTL_EXTENDER_A. Antes de escribirlo, piensa qué pasaría con `temporary()` en ese mismo escenario.
+
+Evidencia de la revisión
+En `total_despues_de_tres_firmas`, el bucle `for (i, (autor, m)) in firmas.iter().enumerate()` asigna `i as u32` como id esperado y luego relee cada id con `client.leer( (i as u32))`.
+En `leer_id_inexistente_devuelve_none` se comprueba `client.leer( 0)` antes de firmar, `client.leer( 1)` tras una firma y `client.leer( u32::MAX)`, todos con resultado None.
+`firmar` guarda con `env.storage().persistent().set( clave, ...)` y actualiza el total con `env.storage().instance().set( DataKey::Total,  (id   1))`, siguiendo la separación de almacenamiento del reto.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

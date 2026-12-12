@@ -1,0 +1,18 @@
+PUNTAJE
+
+92 / 100
+
+Cumple el criterio
+
+El código cumple el criterio de éxito en lo verificable por lectura. `retirar` devuelve `Result u64, ErrorBilletera ` con `MontoCero` y `SaldoInsuficiente`, y el código de producción no usa `unwrap()`. Los tests cubren el camino feliz y cada error de `ErrorBilletera` y de `ErrorParseo`. No ejecuté el código ni verifiqué el commit o la salida de `cargo test` que aparece en los comentarios  esa información es un dato del envío y no la he comprobado.
+
+Pista personalizada
+
+Para el siguiente paso, revisa la conversión de caracteres en `parsear_xlm`: `c as u8 - b'0'` depende de que la validación previa haya filtrado los caracteres no numéricos. Considera `c.to_digit(10)` con `ok_or` para que cada conversión sea segura por sí misma y no dependa del orden de las comprobaciones.
+
+Evidencia de la revisión
+En `retirar`, `Err(ErrorBilletera::MontoCero)` y `Err(ErrorBilletera::SaldoInsuficiente)` se devuelven antes de modificar el saldo, y `Ok(self.saldo)` entrega el saldo restante.
+`transferir` usa `origen.retirar(monto) `, así que un fallo no modifica el destino. El test `transferencia_fallida_no_toca_el_destino` lo comprueba.
+En `parsear_xlm`, los errores se propagan con ` ` y `ok_or(ErrorParseo::Desborde)`, y el resto de los tests usa `assert_eq ` sin `unwrap()`.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

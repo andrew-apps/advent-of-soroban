@@ -1,0 +1,18 @@
+PUNTAJE
+
+70 / 100
+
+Cumple parcialmente
+
+El código muestra la parte verificable por lectura: `lib.rs` devuelve el saludo "Hola" seguido del nombre, y `test.rs` ajusta la aserción a ese saludo en español. El `Cargo.toml` también incluye `crate-type    "lib", "cdylib" `, necesario para generar el Wasm, y la feature `testutils` en dev-dependencies. Sin embargo, no puedo confirmar que `stellar contract build` genere `libro.wasm` ni que `cargo test` pase, porque no ejecuto código y solo tengo la salida pegada en los comentarios, que no puedo verificar. Tampoco puedo verificar los datos del repositorio ni del commit mencionados en los comentarios.
+
+Pista personalizada
+
+Vuelve a ejecutar `stellar contract build` y `cargo test` en tu máquina desde la carpeta `contratos` y revisa que la salida real confirme el archivo `target/wasm32v1-none/release/libro.wasm` y el test en verde. Luego pega en tu entrega esa salida obtenida localmente, sin comentarios que la describan como resultado de otra ejecución.
+
+Evidencia de la revisión
+En `contratos/contracts/libro/src/lib.rs`, la función `hola` devuelve `vec   env, String::from_str( env, "Hola"), nombre `, es decir, el saludo en español.
+En `contratos/contracts/libro/src/test.rs`, el test `saluda_en_espanol` compara el resultado con `vec   env, String::from_str( env, "Hola"), String::from_str( env, "Ana") `.
+En `Cargo.toml` aparece `crate-type    "lib", "cdylib" ` y `soroban-sdk` con `features    "testutils" ` en ` dev-dependencies `.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

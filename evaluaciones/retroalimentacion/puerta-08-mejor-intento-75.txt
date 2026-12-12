@@ -1,0 +1,18 @@
+PUNTAJE
+
+75 / 100
+
+Cumple parcialmente
+
+El código tiene la estructura correcta: `lib.rs` usa `   no_std `, `  contract ` y `  contractimpl `, el saludo responde "Hola" en español y `test.rs` incluye pruebas coherentes con esa función. Sin embargo, la evidencia de que `stellar contract build` genera `libro.wasm` y de que `cargo test` pasa en verde aparece solo en un comentario con la salida que pegaste, y no puedo verificarla por lectura del código. Tampoco se ve el test original, así que no puedo confirmar que hayas ajustado el saludo y no solo mantenido el de la plantilla.
+
+Pista personalizada
+
+Confirma tú mismo el criterio ejecutando `stellar contract build` y `cargo test` en tu máquina, y compara el resultado con lo que pegaste. Revisa también la versión original del test de la plantilla para comprobar que el ajuste al español sí cambió algo. Por último, el encabezado dice "Ruta Aprendiz" mientras la ruta de este reto es "pena"  alinea esa etiqueta para que no genere confusión.
+
+Evidencia de la revisión
+En `lib.rs`, `hola` devuelve `vec   env, String::from_str( env, "Hola"), nombre `, un saludo en español y estructura válida para `soroban_sdk`.
+En `test.rs`, `saluda_nombres_con_acentos_y_vacio` verifica nombres con ñ y acentos y un nombre vacío, lo que da cobertura real al comportamiento del saludo.
+El bloque de comentario final incluye la salida de `stellar contract build` y de `cargo test` con 2 tests pasados, pero es texto pegado que no puedo comprobar ejecutando nada.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

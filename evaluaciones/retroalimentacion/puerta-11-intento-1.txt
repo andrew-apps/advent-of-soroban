@@ -1,0 +1,18 @@
+PUNTAJE
+
+85 / 100
+
+Cumple parcialmente
+
+El archivo test.rs contiene los cuatro tests pedidos sobre el Libro: firmar_y_leer, total_despues_de_tres_firmas, leer_id_inexistente_devuelve_none y dos_autores_quedan_guardados. Cada uno verifica algo concreto: ids, contenido guardado, None para ids inexistentes y autores distintos. Sin embargo, el criterio exige que cargo test pase, y eso no puedo confirmarlo por lectura. El bloque con la salida de cargo test aparece en comentarios del código, que no tomo como prueba. Por eso el resultado es parcial, no cumple por falta de confirmación, no por un error en los tests.
+
+Pista personalizada
+
+Para cerrar el criterio, ejecuta cargo test en contratos/ en tu máquina y revisa que los cuatro tests aparezcan como ok. Después considera un test de límite para total con cero firmas, que en parte ya cubre la comprobación inicial de total_despues_de_tres_firmas, y otro para el caso de firma vacía que termine en error, sin copiar los tests existentes.
+
+Evidencia de la revisión
+En test.rs, total_despues_de_tres_firmas firma tres veces, comprueba que los ids son 0, 1 y 2, y verifica client.total() igual a 3.
+En test.rs, leer_id_inexistente_devuelve_none comprueba que leer devuelve None para el id 0 antes de firmar, para el id 1 tras una firma y para u32::MAX.
+En test.rs, dos_autores_quedan_guardados firma con dos Address distintas y comprueba que cada id devuelve su propio autor y mensaje.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

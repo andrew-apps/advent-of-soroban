@@ -1,0 +1,18 @@
+PUNTAJE
+
+85 / 100
+
+Cumple parcialmente
+
+El código cumple lo que se puede verificar por lectura: `version()` devuelve `symbol_short ("v1")` y `contar_letras` cuenta caracteres contando los bytes que no son de continuación (10xxxxxx), lo que es correcto en UTF-8. Los tests cubren el caso básico, el texto vacío y los casos con acentos y emoji de bandera, y los valores esperados (5 para "ñandú", 7 para "Perú   ") son coherentes. No puedo confirmar que las funciones aparezcan en la interfaz ni que los tests pasen: no he compilado ni ejecutado nada, y la salida pegada solo la tomo como afirmación tuya. Además, `setup()` y `texto()` no aparecen en el fragmento, así que no puedo verificar que existan ni que el archivo compile completo.
+
+Pista personalizada
+
+Confirma por tu cuenta que `setup()` y `texto()` existen en test.rs y que `cargo test` pasa en tu máquina  si lo ejecutas tú, el criterio de éxito quedará respaldado. Después, revisa si `contar_letras` debería contar caracteres con marcas combinadas, como una vocal con tilde escrita como letra más acento separado, y cómo lo tratarías.
+
+Evidencia de la revisión
+`contar_letras` recorre `texto.to_bytes()` y suma solo los bytes que no cumplen `byte   0b1100_0000    0b1000_0000`, lo que implementa el conteo de caracteres UTF-8 descrito en el reto.
+`funciones_publicas` prueba `version()` y `contar_letras` con el cliente, y `contar_letras_cuenta_caracteres_no_bytes` verifica casos con acentos, vacío y emoji de bandera.
+La salida pegada lista `version` y `contar_letras` en `stellar contract info interface`, pero esa salida no puede verificarse desde el código.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

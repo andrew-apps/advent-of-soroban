@@ -1,0 +1,18 @@
+PUNTAJE
+
+78 / 100
+
+Cumple parcialmente
+
+El código implementa `version()` con `symbol_short ("v1")` y `contar_letras(texto: String) -  u32` dentro de `  contractimpl `, así que ambas funciones son públicas y sus tipos son serializables. La implementación de `contar_letras` cuenta caracteres UTF-8 en lugar de usar `.len()`, lo que supera la indicación del TODO y es coherente con el criterio. No puedo confirmar por lectura que la salida de `stellar contract info interface` ni la de `cargo test` correspondan a una ejecución real de este código: son texto pegado que no he verificado, y no puedo compilar ni ejecutar tests. Tampoco puedo verificar el repositorio ni los commits citados. Por eso el resultado queda en parcial.
+
+Pista personalizada
+
+Para cerrar el criterio, vuelve a compilar con `stellar contract build` y ejecuta `stellar contract info interface --wasm` sobre el wasm generado, y comprueba que aparezcan `version` y `contar_letras`. Después ejecuta `cargo test` en `contratos` y revisa que `funciones_publicas` pase. Pega aquí la salida de esos dos comandos ejecutados sobre tu copia actual para que pueda revisar la evidencia directamente.
+
+Evidencia de la revisión
+`pub fn version() -  Symbol` devuelve `symbol_short ("v1")`, y `pub fn contar_letras(texto: String) -  u32` recorre `texto.to_bytes()` y cuenta los bytes que no son de continuación.
+El test `funciones_publicas` en test.rs afirma `client.version()    symbol_short ("v1")` y `client.contar_letras( texto( env, "hola"))    4`, que coinciden con el criterio de la ruta.
+El bloque de comentarios muestra `fn version(env: soroban_sdk::Env) -  soroban_sdk::Symbol ` y `fn contar_letras(env: soroban_sdk::Env, texto: soroban_sdk::String) -  u32 ` en la salida de la interfaz, pero esto es texto pegado y no una verificación
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

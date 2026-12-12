@@ -1,0 +1,18 @@
+PUNTAJE
+
+92 / 100
+
+Cumple el criterio
+
+El código cumple el criterio por lectura: `firmar` publica `FirmaNueva` una sola vez, al final, después de guardar la firma y actualizar el total, y hay tests que comprueban la emisión (`emite_evento`, `evento_con_contenido_completo` y `cada_firma_emite_exactamente_un_evento`). No he compilado ni ejecutado los tests, así que el resultado en verde que aparece en los comentarios del archivo no lo he verificado. Como desviación menor respecto a la ruta, el evento incluye el campo `largo`, que no se pedía en las instrucciones  no afecta al criterio, pero conviene tenerlo en cuenta.
+
+Pista personalizada
+
+Para reforzar la garantía, piensa en el caso en que `firmar` falla: revisa que el evento solo se publique cuando todo lo anterior ha salido bien y añade un test que compruebe que, tras un `try_firmar` con error, no queda ningún evento. Después ejecuta `cargo test` en tu entorno para confirmar que los tests pasan.
+
+Evidencia de la revisión
+En `firmar`, `FirmaNueva   autor, id, largo  .publish( env) ` aparece una sola vez y después de guardar la firma y actualizar `DataKey::Total`.
+El test `emite_evento` comprueba que `env.events().all().events().len()` es 1 tras una firma.
+El test `cada_firma_emite_exactamente_un_evento` filtra por contrato y comprueba que cada firma produce exactamente un evento con el id y el autor correctos.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

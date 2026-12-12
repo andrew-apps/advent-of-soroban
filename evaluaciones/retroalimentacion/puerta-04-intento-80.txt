@@ -1,0 +1,18 @@
+PUNTAJE
+
+80 / 100
+
+Cumple parcialmente
+
+Por lectura, el código implementa `nueva`, `depositar` y `retirar` de forma coherente con el enunciado: `retirar` usa `checked_sub` y no modifica el saldo cuando no alcanza. Los `match` sobre `Red` y `Operacion` listan todas las variantes sin usar `_`, lo que cumple esa parte del criterio. Sin embargo, no puedo confirmar que `cargo test` pase en verde: no ejecuto código ni verifico tests, y el bloque de salida de cargo que aparece en los comentarios no es evidencia verificable por lectura. Por eso el resultado queda en parcial.
+
+Pista personalizada
+
+Para cerrar el criterio, ejecuta `cargo test` en tu proyecto y comprueba que los seis tests pasen. Luego revisa cada `match` y confirma que nombras todas las variantes sin `_`. Si añades una variante nueva a `Operacion`, el compilador debería obligarte a actualizar `aplicar`  compruébalo tú mismo.
+
+Evidencia de la revisión
+`retirar` usa `self.saldo.checked_sub(monto)` y devuelve `false` sin cambiar el saldo cuando no alcanza.
+`Red::passphrase` cubre `Red::Testnet` y `Red::Mainnet` con un `match` sin `_`.
+`Billetera::aplicar` trata `Operacion::Deposito` y `Operacion::Retiro` de forma explícita, sin `_`.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

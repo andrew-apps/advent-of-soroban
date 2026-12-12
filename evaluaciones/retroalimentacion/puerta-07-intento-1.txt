@@ -1,0 +1,18 @@
+PUNTAJE
+
+80 / 100
+
+Cumple parcialmente
+
+Por lectura, el código cumple la parte de implementación: `Xlm` y `Usdc` implementan `Activo` con los códigos "XLM" y "USDC" y 7 decimales, `formatear` usa genéricos con `T: Activo`, y hay un caso de monto 0. No puedo confirmar que los tests estén en verde: no ejecuto código y los bloques de salida y datos de commit incluidos en el texto no los puedo verificar desde aquí, así que esa parte del criterio queda sin evidencia suficiente.
+
+Pista personalizada
+
+Ejecuta `cargo test` en tu carpeta del día 07 y revisa que los tests de `activos`, `formatea_montos` y `formatea_monto_cero` aparezcan como ok. Si alguno falla, compara el resultado esperado con lo que devuelve `formatear` para `Xlm` y `Usdc`, y revisa cómo usas `escala` y el ancho de los decimales.
+
+Evidencia de la revisión
+`impl Activo for Xlm` devuelve "XLM" y 7 decimales, e `impl Activo for Usdc` devuelve "USDC" y 7 decimales.
+El test `formatea_monto_cero` comprueba `formatear( Xlm, 0)` contra "0.0000000 XLM", que cubre el caso de monto 0 exigido.
+El test `formatea_montos` cubre `formatear` con `Xlm` y `Usdc` en montos distintos de cero, y `activos` verifica códigos y decimales de ambos activos.
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.

@@ -1,0 +1,18 @@
+PUNTAJE
+
+80 / 100
+
+Cumple parcialmente
+
+La firma de total_letras ahora recibe un préstamo de solo lectura (  String ) en lugar de Vec String , y el test pasa  palabras, así que el cambio es mínimo y no hay clonación. Por lectura, la suma sigue dando 9 (4   5) y el vector no se consume. Sin embargo, no puedo verificar que compile ni que el test pase, porque no ejecuto código  la salida de cargo test que aparece en el archivo es un dato pegado que no puedo confirmar. Además, la explicación de por qué fallaba aparece solo en un comentario del código y no en una respuesta tuya, y el criterio pide que puedas explicarlo.
+
+Pista personalizada
+
+Para cerrar el criterio, ejecuta `cargo test` en tu máquina y confirma que el test pasa. Luego escribe con tus palabras qué pasa en la línea `total_letras(palabras)` de la versión original: qué se mueve, a quién y por qué `palabras.len()` ya no compila. Si puedes explicar eso sin mirar el comentario, el criterio queda cumplido.
+
+Evidencia de la revisión
+La firma cambió a `pub fn total_letras(palabras:   String ) -  usize`, lo que evita que la función tome posesión del vector.
+El test llama `total_letras( palabras)` y después usa `palabras.len()`, así que el vector sigue disponible tras la llamada sin clonarlo.
+El comentario sobre la función indica que antes se recibía `Vec String ` y la función se quedaba con el vector por un move, lo que explica el error "borrow of moved value".
+
+Evaluación orientativa generada por IA. No se ejecutaron tests ni se modificó tu progreso.
