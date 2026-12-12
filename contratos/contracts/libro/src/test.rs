@@ -28,6 +28,24 @@ fn saluda_en_espanol() {
     assert_eq!(palabras, vec![&env, texto(&env, "Hola"), texto(&env, "Ana")]);
 }
 
+#[test]
+fn saluda_nombres_con_acentos_y_vacio() {
+    let (env, _, client) = setup();
+    // Los acentos y la ñ llegan intactos: el contrato no toca el nombre.
+    assert_eq!(
+        client.hola(&texto(&env, "Begoña")),
+        vec![&env, texto(&env, "Hola"), texto(&env, "Begoña")]
+    );
+    assert_eq!(
+        client.hola(&texto(&env, "José")),
+        vec![&env, texto(&env, "Hola"), texto(&env, "José")]
+    );
+    // Con un nombre vacío igual responde, en dos partes.
+    let vacio = client.hola(&texto(&env, ""));
+    assert_eq!(vacio.len(), 2);
+    assert_eq!(vacio.get(0), Some(texto(&env, "Hola")));
+}
+
 // ---------- Día 9 ----------
 
 #[test]
