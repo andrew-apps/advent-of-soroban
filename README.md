@@ -1,7 +1,7 @@
 # Advent of Soroban
 
 Mis soluciones de [Advent of Soroban](https://advent-of-soroban.mintedinpe.workers.dev/calendario):
-30 puertas para aprender Rust, Stellar y contratos Soroban.
+30 puertas para aprender Rust, Stellar y contratos Soroban..
 
 | Puerta | Tema | Carpeta |
 | --- | --- | --- |
